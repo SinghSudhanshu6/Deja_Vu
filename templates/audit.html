@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block content %}
+<h1>Audit log</h1>
+<p>Hash chain: {% if ok %}<b class="ok">intact</b>{% else %}<b class="bad">BROKEN at #{{ bad }}</b>{% endif %}</p>
+<div class="card"><table><tr><th>#</th><th>Time</th><th>Actor</th><th>Event</th><th>Object</th><th>Detail</th></tr>
+{% for l in logs %}<tr><td>{{ l.id }}</td><td>{{ l.timestamp|date:"Y-m-d H:i" }}</td><td>{{ l.actor }}</td><td>{{ l.event }}</td><td>{{ l.obj }}</td><td>{{ l.detail }}</td></tr>{% endfor %}</table></div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block content %}
+<div class="card auth-card landing" style="width:min(680px,100%)">
+  <h1 style="font-size:34px">Déjà Vu</h1>
+  <p class="muted">Similar-case incident response. Every incident your team has handled becomes memory, so the next one starts with answers.</p>
+  <div class="grid" style="display:grid;gap:12px;margin:18px 0">
+    <div><b>Find similar past incidents</b><br><span class="muted">Match a new incident against earlier cases and see what worked.</span></div>
+    <div><b>Playbooks and prevention</b><br><span class="muted">Reuse proven response steps and the fixes that stop repeats.</span></div>
+    <div><b>Campaign analytics</b><br><span class="muted">Spot related incidents that point to one ongoing campaign.</span></div>
+    <div><b>Tamper-evident audit log</b><br><span class="muted">Every action is chained and verifiable.</span></div>
+  </div>
+  {% if user.is_authenticated %}
+    <p class="muted">Signed in as {{ user.username }}.</p>
+    <a class="btn" href="{% url 'dashboard' %}">Open dashboard</a>
+  {% else %}
+    <p class="muted">Choose how you want to sign in:</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <a class="btn" style="width:auto" href="{% url 'login' %}?role=analyst">Analyst login</a>
+      <a class="btn sec" style="width:auto" href="{% url 'login' %}?role=admin">Admin login</a>
+    </div>
+  {% endif %}
+</div>{% endblock %}

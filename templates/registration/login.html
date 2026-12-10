@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block content %}
+<div class="card auth-card"><h1>{% if role == "admin" %}Admin login{% else %}Analyst login{% endif %}</h1>
+<p class="muted">{% if role == "admin" %}Sign in with an admin account to manage the system.{% else %}Sign in to review incidents and past cases.{% endif %}</p>
+<div id="boot" aria-hidden="true"></div>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn">Sign in</button></form>
+<p class="muted" style="margin-top:14px;font-size:13px">
+  <a href="{% url 'home' %}">&larr; Back to home</a> &nbsp;|&nbsp;
+  {% if role == "admin" %}<a href="{% url 'login' %}?role=analyst">Analyst login</a>{% else %}<a href="{% url 'login' %}?role=admin">Admin login</a>{% endif %}
+</p></div>{% endblock %}

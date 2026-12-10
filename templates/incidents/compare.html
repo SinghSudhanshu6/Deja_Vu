@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block content %}
+<h1>Compare #{{ a.pk }} with #{{ b.pk }}</h1>
+<div class="card"><table><tr><th></th><th>This incident</th><th>Past case</th></tr>
+<tr><td>Title</td><td>{{ a.title }}</td><td>{{ b.title }}</td></tr>
+<tr><td>Type</td><td>{{ a.get_incident_type_display }}</td><td>{{ b.get_incident_type_display }}</td></tr>
+<tr><td>Severity</td><td>{{ a.get_severity_display }}</td><td>{{ b.get_severity_display }}</td></tr>
+<tr><td>Asset criticality</td><td>{{ a.get_asset_criticality_display }}</td><td>{{ b.get_asset_criticality_display }}</td></tr>
+<tr><td>User role</td><td>{{ a.user_role }}</td><td>{{ b.user_role }}</td></tr>
+<tr><td>Environment</td><td>{{ a.environment }}</td><td>{{ b.environment }}</td></tr>
+<tr><td>Business hours</td><td>{{ a.business_hours }}</td><td>{{ b.business_hours }}</td></tr>
+<tr><td>Indicators</td><td>{{ a.indicators|join:", " }}</td><td>{{ b.indicators|join:", " }}</td></tr>
+<tr><td>Created</td><td>{{ a.created_at|date:"Y-m-d" }}</td><td>{{ b.created_at|date:"Y-m-d" }}</td></tr></table></div>
+{% if rec %}<div class="card"><h2>Why similar (score {{ rec.score }})</h2><div class="meter"><i style="width:{% widthratio rec.score 1 100 %}%"></i></div><ul>{% for r in rec.reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+<h2>What is different</h2>{% if rec.differences %}<ul>{% for d in rec.differences %}<li>{{ d }}</li>{% endfor %}</ul>{% else %}<p class="muted">Nothing notable.</p>{% endif %}</div>{% endif %}
+{% if b.outcome %}<div class="card"><h2>What happened last time</h2>
+<p>Verdict: <b>{{ b.outcome.get_verdict_display }}</b> | resolved in {{ b.outcome.time_to_resolve_min }} min</p>
+<p><b>Actions:</b></p><ul>{% for l in b.outcome.actions_taken.splitlines %}<li>{{ l }}</li>{% endfor %}</ul>
+<p><b>Root cause / lesson:</b> {{ b.outcome.root_cause }}</p></div>{% endif %}
+<a class="btn sec" href="{% url 'incident_detail' a.pk %}">Back</a>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block content %}
+<h1>Import CSV</h1><div class="card">
+<p class="muted">Columns: title,incident_type,severity,description,src_ip,asset_criticality,user_role,environment</p>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}<input type="file" name="file" accept=".csv" required><p><button class="btn">Upload</button></p></form></div>
+{% endblock %}

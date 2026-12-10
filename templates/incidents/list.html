@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block content %}
+<h1>Incidents</h1>
+<p><a class="btn" href="{% url 'incident_create' %}">New incident</a> <a class="btn sec" href="{% url 'import_csv' %}">Import CSV</a>
+<a class="btn sec" href="?status=open">Open only</a> <a class="btn sec" href="{% url 'incident_list' %}">All</a></p>
+<div class="card"><table><tr><th>#</th><th>Title</th><th>Type</th><th>Sev</th><th>Env</th><th>Status</th><th>Cluster</th></tr>
+{% for i in incidents %}<tr><td>{{ i.pk }}</td><td><a href="{% url 'incident_detail' i.pk %}">{{ i.title }}</a></td>
+<td>{{ i.get_incident_type_display }}</td><td><span class="tag sev-{{ i.severity }}">{{ i.get_severity_display }}</span></td><td>{{ i.environment }}</td><td><span class="tag st-{{ i.status }}">{{ i.status }}</span></td><td>{{ i.cluster_id|default_if_none:"-" }}</td></tr>{% endfor %}</table></div>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block content %}
+<h1>Prevention tasks</h1><div class="card"><table><tr><th>Task</th><th>Incident</th><th>Owner</th><th>Due</th><th></th></tr>
+{% for t in tasks %}<tr><td>{{ t.description }}</td><td><a href="{% url 'incident_detail' t.incident_id %}">#{{ t.incident_id }}</a></td><td>{{ t.owner }}</td>
+<td class="{% if t.overdue %}bad{% endif %}">{{ t.due_date }}</td>
+<td>{% if t.done %}<span class="ok">done</span>{% else %}<form class="inline" method="post" action="{% url 'prevention_done' t.pk %}">{% csrf_token %}<button class="btn sec">Mark done</button></form>{% endif %}</td></tr>{% endfor %}</table></div>
+{% endblock %}

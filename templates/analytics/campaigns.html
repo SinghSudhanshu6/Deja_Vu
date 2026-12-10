@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block content %}
+<h1>Campaigns (clusters)</h1>
+<form method="post">{% csrf_token %}<button class="btn">Re-run clustering</button></form><br>
+{% for c in clusters %}<div class="card"><h2>Cluster {{ c.id }}: {{ c.label }}</h2>
+<p>{{ c.size }} incidents | {{ c.first|date:"Y-m-d" }} to {{ c.last|date:"Y-m-d" }} | assets: {{ c.assets|join:", " }}</p>
+<p>{% for i in c.incidents|slice:":12" %}<a href="{% url 'incident_detail' i.pk %}">#{{ i.pk }}</a> {% endfor %}</p></div>
+{% empty %}<p class="muted">No clusters yet. Click re-run.</p>{% endfor %}
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block content %}
+<h1>Playbooks & graduation</h1>
+<p class="muted">Manual -> one-click after 10 clean runs -> auto (Tier 1 only) after 25 runs + admin sign-off. Any rollback demotes one level.</p>
+<div class="card"><table><tr><th>Name</th><th>Type</th><th>Tier</th><th>Status</th><th>Runs</th><th>Rollbacks</th><th>Sign-off</th></tr>
+{% for p in playbooks %}<tr><td>{{ p.name }}</td><td>{{ p.get_incident_type_display }}</td><td><span class="tag">Tier {{ p.risk_tier }}</span></td><td>{{ p.get_status_display }}</td><td>{{ p.successful_runs }}</td><td>{{ p.rollback_count }}</td>
+<td>{% if p.admin_signed_off %}yes{% elif user.is_staff and p.risk_tier < 2 %}<form class="inline" method="post" action="{% url 'playbook_signoff' p.pk %}">{% csrf_token %}<button class="btn sec">Sign off</button></form>{% else %}-{% endif %}</td></tr>{% endfor %}</table></div>
+{% endblock %}

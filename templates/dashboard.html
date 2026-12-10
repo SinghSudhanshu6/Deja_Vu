@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% block scene %}<div id="scene-config" hidden data-open="{{ m.open }}" data-total="{{ m.incidents }}" data-rollbacks="{{ m.rollbacks }}"></div>{% endblock %}
+{% block content %}
+<div class="hero"><div><h1>Dashboard</h1>
+<p>{{ m.incidents }} cases in memory, {{ m.open }} open. In the scene, each drifting node is an incident and a line joins two nodes when they look alike. The scene turns red when the kill switch is on.</p></div></div>
+<div class="grid">
+<div class="card stat"><b>{{ m.incidents }}</b>incidents ({{ m.open }} open)</div>
+<div class="card stat"><b>{{ m.mttr }}</b>MTTR (min)</div>
+<div class="card stat"><b>{{ m.auto_runs }}</b>automated runs</div>
+<div class="card stat"><b class="{% if m.rollbacks %}bad{% endif %}">{{ m.rollbacks }}</b>rollbacks (target 0)</div>
+<div class="card stat"><b>{{ m.prevention_on_time }}/{{ m.prevention_total }}</b>prevention on time</div>
+</div>
+<div class="gauges">
+<div class="card gauge"><div class="wrap"><svg class="ring" viewBox="0 0 120 120" data-pct="{{ m.acceptance|default_if_none:0 }}"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52"/></svg><span class="pct">{{ m.acceptance|default_if_none:"-" }}{% if m.acceptance is not None %}%{% endif %}</span></div><div class="lbl">recommendation acceptance</div></div>
+<div class="card gauge"><div class="wrap"><svg class="ring" viewBox="0 0 120 120" data-pct="{{ m.success|default_if_none:0 }}"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52"/></svg><span class="pct">{{ m.success|default_if_none:"-" }}{% if m.success is not None %}%{% endif %}</span></div><div class="lbl">recommendation success</div></div>
+<div class="card gauge"><div class="wrap"><svg class="ring warn" viewBox="0 0 120 120" data-pct="{{ m.false_positive_rate|default_if_none:0 }}"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52"/></svg><span class="pct">{{ m.false_positive_rate|default_if_none:"-" }}{% if m.false_positive_rate is not None %}%{% endif %}</span></div><div class="lbl">false-positive rate</div></div>
+</div>
+<div class="card"><h2>Incidents by type</h2>
+<div class="bars">{% for r in m.by_type %}<div class="bar" data-v="{{ r.n }}"><span class="t">{{ r.incident_type }}</span><span class="track"><i></i></span><span class="n">{{ r.n }} · {{ r.mttr|floatformat:1|default:"-" }} min</span></div>{% empty %}<p class="muted">No incidents yet. Create one to start building memory.</p>{% endfor %}</div>
+<p class="muted" style="margin-top:12px">Bar length is the number of incidents; the figure on the right adds the average time to resolve.</p></div>
+<div class="card"><h2>Calibration (reliability table)</h2>
+{% if rel %}<table><tr><th>Score bin</th><th>n</th><th>Actual success %</th></tr>
+{% for r in rel %}<tr><td>{{ r.bin }}</td><td>{{ r.n }}</td><td>{{ r.actual }}</td></tr>{% endfor %}</table>
+{% else %}<p class="muted">No rated recommendations on approved cases yet.</p>{% endif %}
+<p class="muted">Trained on {{ m.trained_cases }} analyst-approved cases.</p></div>
+{% endblock %}

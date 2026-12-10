@@ -1,0 +1,58 @@
+{% extends "base.html" %}{% block content %}
+<h1>#{{ inc.pk }} {{ inc.title }}</h1>
+<div class="card"><p><span class="tag">{{ inc.get_incident_type_display }}</span> <span class="tag sev-{{ inc.severity }}">{{ inc.get_severity_display }}</span>
+<span class="tag">{{ inc.environment }}</span> <span class="tag">{{ inc.user_role }}</span> <span class="tag">MITRE {{ inc.mitre_techniques }}</span>
+<span class="tag st-{{ inc.status }}">{{ inc.status }}</span></p>
+<p>{{ inc.description }}</p><p class="muted">Indicators: {{ inc.indicators|join:", "|default:"none" }}</p>
+{% if inc.status == "open" %}<a class="btn" href="{% url 'incident_close' inc.pk %}">Close incident</a>{% endif %}</div>
+
+{% if handling %}<div class="card">
+{% if handling.mode == "auto" %}<h2 class="ok">Auto-handled: best match {{ handling.top }}% (threshold {{ handling.thr }}%)</h2>
+<p>Safe steps run automatically: {{ handling.ran|join:", "|default:"already done" }}.</p>
+{% if handling.pending %}<p class="warn">Still needs your approval (Tier 2): {{ handling.pending|join:", " }}</p>{% endif %}
+{% elif handling.mode == "paused" %}<h2 class="warn">Kill switch is on - nothing was run automatically</h2>
+{% else %}<h2 class="warn">Best match only {{ handling.top }}% (below {{ handling.thr }}%) - follow this guide</h2>
+{% if handling.guide.steps %}<ol>{% for g in handling.guide.steps %}<li>{{ g.step }} <span class="muted">(from case <a href="{% url 'incident_detail' g.from %}">#{{ g.from }}</a>)</span></li>{% endfor %}</ol>
+{% for c in handling.guide.causes %}<p class="muted">Likely root cause in past cases: {{ c }}</p>{% endfor %}
+{% else %}<p class="muted">No successful past case to build a guide from. Investigate manually.</p>{% endif %}{% endif %}</div>{% endif %}
+
+{% if inc.status == "open" %}
+<div class="card"><h2>Similar past cases (options, not commands)</h2>
+{% for r in recs %}
+<div style="border-top:1px solid var(--line);padding:12px 0">
+<b>#{{ r.matched.pk }} {{ r.matched.title }}</b> - score {{ r.score }}<div class="meter" title="match score"><i style="width:{% widthratio r.score 1 100 %}%"></i></div>
+<span class="muted">Confidence: {{ r.conf.text }}</span>
+<ul>{% for x in r.reasons|slice:":4" %}<li>{{ x }}</li>{% endfor %}</ul>
+{% for d in r.differences %}<div class="warn">Different: {{ d }}</div>{% endfor %}
+{% for w in r.warnings %}<div class="warn">Warning: {{ w }}</div>{% endfor %}
+<p>Last time: <b>{{ r.matched.outcome.get_verdict_display }}</b>, {{ r.matched.outcome.time_to_resolve_min }} min - {{ r.matched.outcome.actions_taken|linebreaksbr }}</p>
+<a class="btn sec" href="{% url 'compare' inc.pk r.matched.pk %}">Open comparison</a>
+{% if r.accepted is None %}
+<form class="inline" method="post" action="{% url 'rec_feedback' r.pk %}">{% csrf_token %}
+<input type="hidden" name="accepted" value="1"><select name="helpful" style="width:auto"><option value="">outcome?</option><option value="1">helpful</option><option value="0">not helpful</option></select>
+<button class="btn">Accept</button></form>
+<form class="inline" method="post" action="{% url 'rec_feedback' r.pk %}">{% csrf_token %}<input type="hidden" name="accepted" value="0"><button class="btn sec">Reject</button></form>
+{% else %}<span class="tag">{% if r.accepted %}accepted{% else %}rejected{% endif %}</span>{% endif %}
+</div>{% empty %}<p class="muted">No closed cases to compare with yet.</p>{% endfor %}</div>
+
+<div class="card"><h2>Playbooks</h2>
+{% for p in playbooks %}<div style="padding:10px 0;border-top:1px solid var(--line)">
+<b>{{ p.name }}</b> <span class="tag">Tier {{ p.risk_tier }}</span> <span class="tag">{{ p.get_status_display }}</span>
+<span class="muted">{{ p.successful_runs }} runs, {{ p.rollback_count }} rollbacks</span>
+{% if p.risk_tier < 3 %}<form method="post" action="{% url 'playbook_run' p.pk inc.pk %}" style="margin-top:6px">{% csrf_token %}
+{% if p.risk_tier == 2 %}<input name="reason" placeholder="Reason (required unless you opened the comparison panel)">{% endif %}
+<button class="btn" style="margin-top:6px">{% if p.status == "manual" %}Run{% else %}One-click approve & run{% endif %}</button></form>
+{% else %}<span class="bad"> never automatic</span>{% endif %}</div>{% empty %}<p class="muted">No playbooks for this type.</p>{% endfor %}</div>
+{% endif %}
+
+{% if runs %}<div class="card"><h2>Action history</h2><table><tr><th>When</th><th>Playbook</th><th>By</th><th>Reason</th><th></th></tr>
+{% for r in runs %}<tr><td>{{ r.created_at|date:"Y-m-d H:i" }}</td><td>{{ r.playbook.name }}</td><td>{{ r.executed_by }}{% if r.automatic %} (auto){% endif %}</td><td>{{ r.reason }}</td>
+<td>{% if r.rolled_back %}<span class="bad">rolled back</span>{% else %}<form class="inline" method="post" action="{% url 'playbook_rollback' r.pk %}">{% csrf_token %}<button class="btn bad">Undo</button></form>{% endif %}</td></tr>{% endfor %}</table></div>{% endif %}
+
+{% if inc.outcome %}<div class="card"><h2>Outcome & lessons</h2>
+<p>Verdict: <b>{{ inc.outcome.get_verdict_display }}</b> | {{ inc.outcome.time_to_resolve_min }} min | closed by {{ inc.outcome.closed_by }}</p>
+<p><b>Root cause:</b> {{ inc.outcome.root_cause }}</p><ul>{% for l in inc.outcome.actions_taken.splitlines %}<li>{{ l }}</li>{% endfor %}</ul>
+<p><b>Prevention:</b></p><ul>{% for t in inc.prevention.all %}<li>{{ t.description }} ({{ t.owner }}, due {{ t.due_date }}){% if t.done %} - done{% endif %}</li>{% endfor %}</ul>
+{% if inc.outcome.approved_for_training %}<span class="tag ok">approved for training by {{ inc.outcome.reviewed_by }}</span>
+{% else %}<form method="post" action="{% url 'approve_training' inc.pk %}">{% csrf_token %}<button class="btn sec">Approve for training (second reviewer)</button></form>{% endif %}</div>{% endif %}
+{% endblock %}

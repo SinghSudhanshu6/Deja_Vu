@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block content %}
+<h1>Dataset versions</h1>
+{% if user.is_staff %}<form method="post">{% csrf_token %}<button class="btn">Snapshot approved cases</button></form><br>{% endif %}
+<div class="card"><table><tr><th>v</th><th>Created</th><th>Cases</th><th>Top-3 accuracy</th><th>Hash</th></tr>
+{% for v in versions %}<tr><td>{{ v.version }}</td><td>{{ v.created_at|date:"Y-m-d H:i" }}</td><td>{{ v.case_count }}</td><td>{{ v.top3_accuracy|default_if_none:"-" }}</td><td><code>{{ v.hash|slice:":12" }}</code></td></tr>{% endfor %}</table></div>
+{% endblock %}
